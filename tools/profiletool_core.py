@@ -272,6 +272,10 @@ class ProfileToolCore(QWidget):
         PlottingTool().attachCurves(
             self.dockwidget, self.profiles, self.dockwidget.mdl, self.dockwidget.plotlibrary
         )
+        # draw bankfull markers
+        PlottingTool().drawBankfullMarkers(
+            self.dockwidget, self.bankfull_result, self.dockwidget.plotlibrary
+        )
         PlottingTool().reScalePlot(self.dockwidget, self.profiles, self.dockwidget.plotlibrary)
         # create tab with profile xy
         self.dockwidget.updateCoordinateTab()

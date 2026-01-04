@@ -146,6 +146,129 @@ class PlottingTool:
                 wdg.plotWdg.figure.get_axes()[0].vlines(profileLen, 0, 1000, linewidth=1)
             profileLen = 0
 
+    def drawBankfullMarkers(self, wdg, bankfull_result, library):
+        """Draw bankfull detection markers on the plot.
+
+        Adds horizontal line at bankfull elevation and vertical lines at
+        left and right bank positions.
+
+        Args:
+            wdg: The dock widget containing the plot
+            bankfull_result: Dictionary with bankfull detection results, or None
+            library: The plotting library being used ("PyQtGraph" or "Matplotlib")
+        """
+        # Remove any existing bankfull markers first
+        self.clearBankfullMarkers(wdg, library)
+
+        if bankfull_result is None:
+            return
+
+        if library == "PyQtGraph":
+            # Extract values from result
+            left_dist = bankfull_result['left_bank_dist']
+            right_dist = bankfull_result['right_bank_dist']
+            bankfull_elev = bankfull_result['bankfull_elevation']
+
+            # Horizontal line at bankfull elevation
+            hline = pg.InfiniteLine(
+                bankfull_elev,
+                angle=0,
+                pen=pg.mkPen('b', width=2, style=Qt.PenStyle.DashLine),
+                name='bankfull_horizontal'
+            )
+            wdg.plotWdg.addItem(hline)
+
+            # Vertical line at left bank
+            vline_left = pg.InfiniteLine(
+                left_dist,
+                angle=90,
+                pen=pg.mkPen('b', width=2),
+                name='bankfull_left'
+            )
+            wdg.plotWdg.addItem(vline_left)
+
+            # Vertical line at right bank
+            vline_right = pg.InfiniteLine(
+                right_dist,
+                angle=90,
+                pen=pg.mkPen('b', width=2),
+                name='bankfull_right'
+            )
+            wdg.plotWdg.addItem(vline_right)
+
+        elif library == "Matplotlib" and has_mpl:
+            # Extract values from result
+            left_dist = bankfull_result['left_bank_dist']
+            right_dist = bankfull_result['right_bank_dist']
+            bankfull_elev = bankfull_result['bankfull_elevation']
+
+            ax = wdg.plotWdg.figure.get_axes()[0]
+
+            # Horizontal line at bankfull elevation
+            ax.axhline(
+                y=bankfull_elev,
+                color='blue',
+                linestyle='--',
+                linewidth=2,
+                label='Bankfull elevation',
+                gid='bankfull_horizontal'
+            )
+
+            # Vertical lines at left and right banks
+            ax.axvline(
+                x=left_dist,
+                color='blue',
+                linestyle='-',
+                linewidth=2,
+                label='Left bank',
+                gid='bankfull_left'
+            )
+            ax.axvline(
+                x=right_dist,
+                color='blue',
+                linestyle='-',
+                linewidth=2,
+                label='Right bank',
+                gid='bankfull_right'
+            )
+
+            wdg.plotWdg.figure.get_axes()[0].redraw_in_frame()
+            wdg.plotWdg.draw()
+
+    def clearBankfullMarkers(self, wdg, library):
+        """Remove bankfull markers from the plot.
+
+        Args:
+            wdg: The dock widget containing the plot
+            library: The plotting library being used ("PyQtGraph" or "Matplotlib")
+        """
+        if library == "PyQtGraph":
+            # Find and remove bankfull markers
+            items_to_remove = []
+            for item in wdg.plotWdg.allChildItems():
+                if (str(type(item)) == "<class 'profiletool.pyqtgraph.graphicsItems.InfiniteLine.InfiniteLine'>"
+                    and hasattr(item, 'name')):
+                    if item.name() in ['bankfull_horizontal', 'bankfull_left', 'bankfull_right']:
+                        items_to_remove.append(item)
+
+            for item in items_to_remove:
+                wdg.plotWdg.removeItem(item)
+
+        elif library == "Matplotlib" and has_mpl:
+            # Find and remove lines with bankfull gid
+            ax = wdg.plotWdg.figure.get_axes()[0]
+            lines_to_remove = []
+            for line in ax.get_lines():
+                if hasattr(line, 'get_gid') and line.get_gid() in ['bankfull_horizontal', 'bankfull_left', 'bankfull_right']:
+                    lines_to_remove.append(line)
+
+            for line in lines_to_remove:
+                line.remove()
+
+            if lines_to_remove:
+                wdg.plotWdg.figure.get_axes()[0].redraw_in_frame()
+                wdg.plotWdg.draw()
+
     def attachCurves(self, wdg, profiles, model1, library):
 
         if library == "PyQtGraph":
@@ -264,6 +387,9 @@ class PlottingTool:
     def clearData(self, wdg, profiles, library):  # erase one of profiles
         if not profiles:
             return
+
+        # Clear bankfull markers
+        self.clearBankfullMarkers(wdg, library)
 
         if library == "PyQtGraph":
             pitems = wdg.plotWdg.getPlotItem().listDataItems()
