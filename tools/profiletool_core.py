@@ -250,24 +250,50 @@ class ProfileToolCore(QWidget):
 
         # HydXS bankfull detection
         self.bankfull_result = None
-        if hasattr(self.dockwidget, 'cbEnableHydXS') and self.dockwidget.cbEnableHydXS.isChecked():
+        print("\n=== HydXS Bankfull Detection ===")
+
+        if not hasattr(self.dockwidget, 'cbEnableHydXS'):
+            print("HydXS: Checkbox not found - feature not initialized")
+        elif not self.dockwidget.cbEnableHydXS.isChecked():
+            print("HydXS: Disabled (checkbox unchecked)")
+        else:
+            print("HydXS: Enabled (checkbox checked)")
             if self.profiles and len(self.profiles) > 0:
                 # Use first profile for bankfull detection
                 first_profile = self.profiles[0]
+                print(f"HydXS: Using first profile (layer: {first_profile.get('layer', 'unknown')})")
                 if "l" in first_profile and "z" in first_profile:
                     # Create points list as (distance, elevation) tuples
                     try:
                         l_vals = first_profile["l"]
                         z_vals = first_profile["z"]
+                        print(f"HydXS: Profile has {len(l_vals) if l_vals else 0} distance values, {len(z_vals) if z_vals else 0} elevation values")
                         if l_vals and z_vals and len(l_vals) == len(z_vals):
                             # Filter out None values
                             points = [(l, z) for l, z in zip(l_vals, z_vals) if l is not None and z is not None]
+                            print(f"HydXS: After filtering None values: {len(points)} valid points")
                             if len(points) >= 3:
                                 from .hydxs_integration import analyse_profile
                                 self.bankfull_result = analyse_profile(points)
-                    except Exception:
-                        # Silently ignore any errors - bankfull detection is optional
-                        pass
+                                if self.bankfull_result:
+                                    print(f"HydXS: Detection returned result: {self.bankfull_result}")
+                                else:
+                                    print("HydXS: Detection returned None (no bankfull found)")
+                            else:
+                                print(f"HydXS: Not enough valid points ({len(points)} < 3)")
+                        else:
+                            print("HydXS: Invalid profile data (empty or length mismatch)")
+                    except Exception as e:
+                        # Show the error - not silent anymore
+                        print(f"HydXS: ERROR in profile data extraction: {type(e).__name__}: {str(e)}")
+                        import traceback
+                        traceback.print_exc()
+                else:
+                    print("HydXS: Profile missing 'l' or 'z' data")
+            else:
+                print("HydXS: No profiles available")
+
+        print("=== End HydXS Detection ===\n")
 
         # plot profiles
         PlottingTool().attachCurves(

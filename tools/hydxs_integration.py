@@ -57,17 +57,23 @@ def analyse_profile(
     """
     # Validate input
     if not points or len(points) < 3:
-        logger.debug("analyse_profile: Not enough points (need at least 3, got %d)", len(points))
+        logger.warning("HydXS: Not enough points (need at least 3, got %d)", len(points))
+        print(f"HydXS: Not enough points for analysis (got {len(points)}, need at least 3)")
         return None
+
+    print(f"HydXS: Attempting bankfull detection on {len(points)} points...")
 
     try:
         # Import HydXS here to avoid import errors if HydXS has issues
         from HydXS import detect_bankfull
+        print("HydXS: Successfully imported detect_bankfull")
     except ImportError as e:
-        logger.debug("analyse_profile: Failed to import HydXS: %s", str(e))
+        logger.warning("HydXS: Failed to import HydXS: %s", str(e))
+        print(f"HydXS: IMPORT ERROR - {str(e)}")
         return None
     except Exception as e:
-        logger.debug("analyse_profile: Unexpected error importing HydXS: %s", str(e))
+        logger.warning("HydXS: Unexpected error importing HydXS: %s", str(e))
+        print(f"HydXS: UNEXPECTED IMPORT ERROR - {str(e)}")
         return None
 
     try:
@@ -83,18 +89,22 @@ def analyse_profile(
 
         # Unpack result
         left_dist, right_dist, _, bankfull_elev, n_channels, _, _ = result
+        print(f"HydXS: Raw result - left={left_dist}, right={right_dist}, elev={bankfull_elev}, channels={n_channels}")
 
         # Validate result values
         if left_dist is None or right_dist is None or bankfull_elev is None:
-            logger.debug("analyse_profile: HydXS returned None values")
+            logger.warning("HydXS: Returned None values (no bankfull detected)")
+            print("HydXS: No bankfull detected (returned None values)")
             return None
 
         if not isinstance(left_dist, (int, float)) or not isinstance(right_dist, (int, float)):
-            logger.debug("analyse_profile: HydXS returned non-numeric values")
+            logger.warning("HydXS: Returned non-numeric values")
+            print(f"HydXS: Invalid result types - left type={type(left_dist)}, right type={type(right_dist)}")
             return None
 
         if left_dist >= right_dist:
-            logger.debug("analyse_profile: Invalid bank positions (left >= right)")
+            logger.warning("HydXS: Invalid bank positions (left >= right)")
+            print(f"HydXS: Invalid bank positions - left={left_dist} >= right={right_dist}")
             return None
 
         # Calculate width
@@ -109,8 +119,9 @@ def analyse_profile(
             'width': float(width)
         }
 
-        logger.debug(
-            "analyse_profile: Success - Bankfull at %.2fm, width %.2fm, %d channels",
+        print(f"✓ HydXS: SUCCESS - Bankfull at {bankfull_elev:.2f}m, width {width:.2f}m, {bankfull_result['n_channels']} channels")
+        logger.info(
+            "HydXS: Success - Bankfull at %.2fm, width %.2fm, %d channels",
             bankfull_elev, width, bankfull_result['n_channels']
         )
 
@@ -119,8 +130,9 @@ def analyse_profile(
     except Exception as e:
         # Catch ALL exceptions from HydXS
         # This includes ValueError, TypeError, IndexError, numpy errors, etc.
-        logger.debug("analyse_profile: HydXS detection failed: %s: %s",
+        logger.warning("HydXS: Detection failed: %s: %s",
                     type(e).__name__, str(e))
+        print(f"✗ HydXS: DETECTION FAILED - {type(e).__name__}: {str(e)}")
         return None
 
 

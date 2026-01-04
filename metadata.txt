@@ -1,18 +1,28 @@
 [general]
-name=Profile tool
+name=Bankfull Profile Tool (HydXS)
 qgisMinimumVersion=3.40
 qgisMaximumVersion=4.99
-description=Plots terrain profile
-about=This tool plots profile lines from raster layers or point vector layer with elevation field. Supports multiple lines as well as graph export to svg, pdf, png or csv file. Supports 3D polyline export to dxf. 
+description=Plots terrain profiles with automatic bankfull detection for river cross-sections
+about=Fork of Profile Tool with HydXS integration for automatic bankfull boundary detection in river cross-sections. Plots profile lines from raster layers or point vector layer with elevation field. Automatically detects and marks bankfull elevation and bank positions. Supports multiple lines as well as graph export to svg, pdf, png or csv file. Supports 3D polyline export to dxf.
 category=Raster
-version=4.3.3
-author=Borys Jurgiel - Patrice Verchere - Etienne Tourigny - Javier Becerra
+version=4.4.0
+author=Bill McAuley (HydXS integration) - Original: Borys Jurgiel, Patrice Verchere, Etienne Tourigny, Javier Becerra
 email=javier@panoimagen.com
 supportsQt6=True
 experimental=False
 deprecated=False
 
 changelog=
+    4.4.0 : HydXS Integration Fork
+        - Integrated HydXS bankfull detection algorithm for river cross-sections
+        - Automatic detection of bankfull elevation and bank positions
+        - Visual markers: blue horizontal line at bankfull elevation, vertical lines at banks
+        - Enable/disable checkbox for HydXS analysis
+        - Status label showing bankfull elevation, width, and channel count
+        - HydXS included as git submodule (teardown branch) for easy updates
+        - Comprehensive error handling - detection failures are expected and handled gracefully
+        - Detailed console output for debugging
+        - Fork maintained by Bill McAuley
     4.3.3 : QGIS4 support (#106 by @kannes)
     4.3.2 : Add support for picking and saving profile points when "Link mouse position" and "Tools Settings > Save seleted points..." are enabled(by Christoph Candido - github/cxcandid)
         - points are stored in layer "profile_points" with fields "d" (horizontal distance from startpoint) and "z" (raster band value)
@@ -78,9 +88,9 @@ changelog=
     3.0   : -Enable profile along polyline
             -Enable "on the fly" working with raster
 
-tags=raster, vector, profile
+tags=raster, vector, profile, bankfull, hydxs, river, cross-section
 
-homepage=https://github.com/PANOimagen/profiletool
-tracker=https://github.com/PANOimagen/profiletool/issues
-repository=https://github.com/PANOimagen/profiletool
+homepage=https://github.com/bill-mca/bankfull-profile-tool
+tracker=https://github.com/bill-mca/bankfull-profile-tool/issues
+repository=https://github.com/bill-mca/bankfull-profile-tool
 icon=icons/profileIcon.png

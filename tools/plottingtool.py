@@ -157,11 +157,16 @@ class PlottingTool:
             bankfull_result: Dictionary with bankfull detection results, or None
             library: The plotting library being used ("PyQtGraph" or "Matplotlib")
         """
+        print(f"\n=== Drawing Bankfull Markers (library: {library}) ===")
+
         # Remove any existing bankfull markers first
         self.clearBankfullMarkers(wdg, library)
 
         if bankfull_result is None:
+            print("No bankfull result - skipping marker drawing")
             return
+
+        print(f"Drawing markers for: {bankfull_result}")
 
         if library == "PyQtGraph":
             # Extract values from result
@@ -195,6 +200,8 @@ class PlottingTool:
                 name='bankfull_right'
             )
             wdg.plotWdg.addItem(vline_right)
+
+            print(f"✓ PyQtGraph: Added 3 bankfull markers - H-line at {bankfull_elev:.2f}m, V-lines at {left_dist:.2f}m and {right_dist:.2f}m")
 
         elif library == "Matplotlib" and has_mpl:
             # Extract values from result
@@ -234,6 +241,10 @@ class PlottingTool:
 
             wdg.plotWdg.figure.get_axes()[0].redraw_in_frame()
             wdg.plotWdg.draw()
+
+            print(f"✓ Matplotlib: Added 3 bankfull markers - H-line at {bankfull_elev:.2f}m, V-lines at {left_dist:.2f}m and {right_dist:.2f}m")
+
+        print("=== End Drawing Markers ===\n")
 
     def clearBankfullMarkers(self, wdg, library):
         """Remove bankfull markers from the plot.
