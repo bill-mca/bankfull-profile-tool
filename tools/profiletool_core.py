@@ -69,6 +69,8 @@ class ProfileToolCore(QWidget):
         # the datas / results
         # dictionary where is saved the plotting data {"l":[l],"z":[z], "layer":layer1, "curve":curve1}  # noqa: E501
         self.profiles = None
+        # HydXS bankfull detection result
+        self.bankfull_result = None
         # The line information
         self.pointstoDraw = []
         # he renderer for temporary polyline
@@ -245,6 +247,26 @@ class ProfileToolCore(QWidget):
 
         for profile in self.profiles:
             profile["plot_x"], profile["plot_y"] = profile_func(profile)
+
+        # HydXS bankfull detection
+        self.bankfull_result = None
+        if self.profiles and len(self.profiles) > 0:
+            # Use first profile for bankfull detection
+            first_profile = self.profiles[0]
+            if "l" in first_profile and "z" in first_profile:
+                # Create points list as (distance, elevation) tuples
+                try:
+                    l_vals = first_profile["l"]
+                    z_vals = first_profile["z"]
+                    if l_vals and z_vals and len(l_vals) == len(z_vals):
+                        # Filter out None values
+                        points = [(l, z) for l, z in zip(l_vals, z_vals) if l is not None and z is not None]
+                        if len(points) >= 3:
+                            from .hydxs_integration import analyse_profile
+                            self.bankfull_result = analyse_profile(points)
+                except Exception:
+                    # Silently ignore any errors - bankfull detection is optional
+                    pass
 
         # plot profiles
         PlottingTool().attachCurves(
