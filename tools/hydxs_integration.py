@@ -12,10 +12,18 @@ continues working smoothly regardless of HydXS behaviour.
 """
 
 import logging
+import os
+import sys
 from typing import List, Tuple, Optional, Dict
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+# Add HydXS directory to Python path if not already present
+_hydxs_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'HydXS')
+if os.path.exists(_hydxs_dir) and _hydxs_dir not in sys.path:
+    sys.path.insert(0, _hydxs_dir)
+    print(f"HydXS: Added {_hydxs_dir} to Python path")
 
 
 def analyse_profile(
@@ -65,15 +73,22 @@ def analyse_profile(
 
     try:
         # Import HydXS here to avoid import errors if HydXS has issues
+        print(f"HydXS: sys.path includes: {_hydxs_dir}")
+        print(f"HydXS: HydXS directory exists: {os.path.exists(_hydxs_dir)}")
+        print(f"HydXS: HydXS/__init__.py exists: {os.path.exists(os.path.join(_hydxs_dir, 'HydXS', '__init__.py'))}")
+
         from HydXS import detect_bankfull
         print("HydXS: Successfully imported detect_bankfull")
     except ImportError as e:
         logger.warning("HydXS: Failed to import HydXS: %s", str(e))
         print(f"HydXS: IMPORT ERROR - {str(e)}")
+        print(f"HydXS: Current sys.path: {sys.path[:5]}...")  # Show first 5 entries
         return None
     except Exception as e:
         logger.warning("HydXS: Unexpected error importing HydXS: %s", str(e))
         print(f"HydXS: UNEXPECTED IMPORT ERROR - {str(e)}")
+        import traceback
+        traceback.print_exc()
         return None
 
     try:
