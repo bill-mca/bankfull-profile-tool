@@ -100,3 +100,49 @@ Successfully completed HydXS integration into Profile Tool plugin. All core func
 2. Test HydXS detection on various cross-sections
 3. Iterate on HydXS algorithm based on results
 4. Update HydXS submodule as algorithm improves
+
+---
+
+## Session: 2026-01-05 - Testing and Debugging
+
+### Testing Issues Found
+
+1. **Plugin too quiet** - User couldn't tell if HydXS was running
+2. **No markers appearing** - Bankfull markers not visible on plot
+3. **Import error** - HydXS module not found
+
+### Fixes Applied
+
+#### 1. Added Comprehensive Debugging Output (commit 0c94b92)
+- Changed logging from DEBUG to WARNING level for visibility
+- Added detailed print statements throughout:
+  - HydXS enable/disable status
+  - Profile data extraction details
+  - Import success/failure messages
+  - Detection results with ✓/✗ symbols
+  - Marker drawing confirmation
+- Removed silent error handling - now shows tracebacks
+- Output visible in QGIS Python Console
+
+#### 2. Updated Plugin Metadata (commit 0c94b92)
+- Changed name to "Bankfull Profile Tool (HydXS)"
+- Version bumped to 4.4.0
+- Updated author to include Bill McAuley
+- Updated repository URLs to bill-mca fork
+- Added comprehensive changelog entry
+- Added tags: bankfull, hydxs, river, cross-section
+
+#### 3. Fixed HydXS Import Path (commit c374ace)
+- Added HydXS submodule directory to sys.path
+- Allows `from HydXS import detect_bankfull` to work correctly
+- Added diagnostics showing path resolution
+- HydXS structure: `HydXS/` (submodule) → `HydXS/HydXS/` (package)
+
+### Commits in This Session
+1. `0c94b92` - feat(debug): Add comprehensive debugging output and update metadata
+2. `c374ace` - fix(import): Add HydXS directory to Python path for import
+
+### Testing Status
+- Console output now shows detailed HydXS activity
+- Import path fix should resolve "No module named 'HydXS'" error
+- Ready for testing with updated plugin
