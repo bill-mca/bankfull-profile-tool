@@ -43,9 +43,11 @@ from qgis.PyQt.QtCore import QModelIndex, Qt, QVariant, pyqtSignal
 from qgis.PyQt.QtGui import QStandardItemModel
 from qgis.PyQt.QtWidgets import (
     QApplication,
+    QCheckBox,
     QDockWidget,
     QGroupBox,
     QHBoxLayout,
+    QLabel,
     QPushButton,
     QSizePolicy,
     QTableView,
@@ -134,6 +136,23 @@ class PTDockWidget(QDockWidget, FormClass):
         self.profileInterpolationCheckBox.stateChanged.connect(self.refreshPlot)
 
         self.cbSameAxisScale.stateChanged.connect(self._onSameAxisScaleStateChanged)
+
+        # HydXS bankfull detection UI elements
+        self.cbEnableHydXS = QCheckBox("Enable Bankfull Detection (HydXS)")
+        self.cbEnableHydXS.setChecked(True)  # Enabled by default
+        self.cbEnableHydXS.setToolTip("Automatically detect bankfull boundaries in cross-section profiles")
+
+        self.lblBankfullInfo = QLabel("—")
+        self.lblBankfullInfo.setStyleSheet("QLabel { color: #333; font-weight: normal; }")
+        self.lblBankfullInfo.setToolTip("Bankfull detection results")
+
+        # Add HydXS widgets to existing layout
+        # The verticalLayout_7 from the UI file contains the checkboxes
+        if hasattr(self, 'verticalLayout_7'):
+            self.verticalLayout_7.addWidget(self.cbEnableHydXS)
+            # Add label to verticalLayout_8
+            if hasattr(self, 'verticalLayout_8'):
+                self.verticalLayout_8.addWidget(self.lblBankfullInfo)
 
     # ********************************************************************************
     # init things ****************************************************************
@@ -242,6 +261,18 @@ class PTDockWidget(QDockWidget, FormClass):
 
     def liveUpdateChanged(self, state):
         self.profiletoolcore.liveUpdate = state
+
+    def updateBankfullInfo(self, bankfull_result):
+        """Update the bankfull information label with detection results.
+
+        Args:
+            bankfull_result: Dictionary with bankfull detection results, or None
+        """
+        if bankfull_result is None:
+            self.lblBankfullInfo.setText("—")
+        else:
+            from ..tools.hydxs_integration import format_bankfull_result
+            self.lblBankfullInfo.setText(format_bankfull_result(bankfull_result))
 
     def reScalePlot(self, param):  # called when a spinbox value changed
         if isinstance(param, bool):  # comes from button

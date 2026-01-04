@@ -250,23 +250,24 @@ class ProfileToolCore(QWidget):
 
         # HydXS bankfull detection
         self.bankfull_result = None
-        if self.profiles and len(self.profiles) > 0:
-            # Use first profile for bankfull detection
-            first_profile = self.profiles[0]
-            if "l" in first_profile and "z" in first_profile:
-                # Create points list as (distance, elevation) tuples
-                try:
-                    l_vals = first_profile["l"]
-                    z_vals = first_profile["z"]
-                    if l_vals and z_vals and len(l_vals) == len(z_vals):
-                        # Filter out None values
-                        points = [(l, z) for l, z in zip(l_vals, z_vals) if l is not None and z is not None]
-                        if len(points) >= 3:
-                            from .hydxs_integration import analyse_profile
-                            self.bankfull_result = analyse_profile(points)
-                except Exception:
-                    # Silently ignore any errors - bankfull detection is optional
-                    pass
+        if hasattr(self.dockwidget, 'cbEnableHydXS') and self.dockwidget.cbEnableHydXS.isChecked():
+            if self.profiles and len(self.profiles) > 0:
+                # Use first profile for bankfull detection
+                first_profile = self.profiles[0]
+                if "l" in first_profile and "z" in first_profile:
+                    # Create points list as (distance, elevation) tuples
+                    try:
+                        l_vals = first_profile["l"]
+                        z_vals = first_profile["z"]
+                        if l_vals and z_vals and len(l_vals) == len(z_vals):
+                            # Filter out None values
+                            points = [(l, z) for l, z in zip(l_vals, z_vals) if l is not None and z is not None]
+                            if len(points) >= 3:
+                                from .hydxs_integration import analyse_profile
+                                self.bankfull_result = analyse_profile(points)
+                    except Exception:
+                        # Silently ignore any errors - bankfull detection is optional
+                        pass
 
         # plot profiles
         PlottingTool().attachCurves(
@@ -277,6 +278,9 @@ class ProfileToolCore(QWidget):
             self.dockwidget, self.bankfull_result, self.dockwidget.plotlibrary
         )
         PlottingTool().reScalePlot(self.dockwidget, self.profiles, self.dockwidget.plotlibrary)
+        # Update bankfull info display
+        if hasattr(self.dockwidget, 'updateBankfullInfo'):
+            self.dockwidget.updateBankfullInfo(self.bankfull_result)
         # create tab with profile xy
         self.dockwidget.updateCoordinateTab()
         # Mouse tracking
