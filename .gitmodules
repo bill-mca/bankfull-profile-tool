@@ -1,0 +1,4 @@
+[submodule "HydXS"]
+	path = HydXS
+	url = https://github.com/bill-mca/HydXS.git
+	branch = teardown
