@@ -138,11 +138,22 @@ Successfully completed HydXS integration into Profile Tool plugin. All core func
 - Added diagnostics showing path resolution
 - HydXS structure: `HydXS/` (submodule) → `HydXS/HydXS/` (package)
 
+#### 4. Fixed Bankfull Marker Clearing (commit 9dae2c4)
+- **Bug**: Blue bankfull markers were accumulating instead of being cleared
+- **Root cause**: `clearBankfullMarkers()` used fragile string comparison to identify markers
+- **Fix**: Changed from `str(type(item)) == "<class '...InfiniteLine'>"`
+  to `isinstance(item, pg.InfiniteLine)` for reliable type checking
+- Added debug output showing which markers are found and removed
+- Markers now properly cleared before drawing new ones
+
 ### Commits in This Session
 1. `0c94b92` - feat(debug): Add comprehensive debugging output and update metadata
 2. `c374ace` - fix(import): Add HydXS directory to Python path for import
+3. `03fb21d` - docs: Update PROGRESS.md with testing session details
+4. `9dae2c4` - fix(plot): Fix bankfull marker clearing using isinstance
 
 ### Testing Status
-- Console output now shows detailed HydXS activity
-- Import path fix should resolve "No module named 'HydXS'" error
-- Ready for testing with updated plugin
+- ✅ Console output shows detailed HydXS activity
+- ✅ Import path fix resolves "No module named 'HydXS'" error
+- ✅ Bankfull markers now properly cleared between profile draws
+- Ready for continued testing with updated plugin
