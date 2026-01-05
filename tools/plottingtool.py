@@ -253,17 +253,22 @@ class PlottingTool:
             wdg: The dock widget containing the plot
             library: The plotting library being used ("PyQtGraph" or "Matplotlib")
         """
+        print("\n=== Clearing Bankfull Markers ===")
         if library == "PyQtGraph":
             # Find and remove bankfull markers
             items_to_remove = []
             for item in wdg.plotWdg.allChildItems():
-                if (str(type(item)) == "<class 'profiletool.pyqtgraph.graphicsItems.InfiniteLine.InfiniteLine'>"
-                    and hasattr(item, 'name')):
-                    if item.name() in ['bankfull_horizontal', 'bankfull_left', 'bankfull_right']:
+                # Check if it's an InfiniteLine with one of our bankfull names
+                if isinstance(item, pg.InfiniteLine) and hasattr(item, 'name'):
+                    item_name = item.name()
+                    if item_name in ['bankfull_horizontal', 'bankfull_left', 'bankfull_right']:
+                        print(f"  Found bankfull marker to remove: {item_name}")
                         items_to_remove.append(item)
 
+            print(f"  Removing {len(items_to_remove)} bankfull markers")
             for item in items_to_remove:
                 wdg.plotWdg.removeItem(item)
+            print("=== End Clearing Markers ===\n")
 
         elif library == "Matplotlib" and has_mpl:
             # Find and remove lines with bankfull gid
@@ -271,14 +276,17 @@ class PlottingTool:
             lines_to_remove = []
             for line in ax.get_lines():
                 if hasattr(line, 'get_gid') and line.get_gid() in ['bankfull_horizontal', 'bankfull_left', 'bankfull_right']:
+                    print(f"  Found bankfull marker to remove: {line.get_gid()}")
                     lines_to_remove.append(line)
 
+            print(f"  Removing {len(lines_to_remove)} bankfull markers")
             for line in lines_to_remove:
                 line.remove()
 
             if lines_to_remove:
                 wdg.plotWdg.figure.get_axes()[0].redraw_in_frame()
                 wdg.plotWdg.draw()
+            print("=== End Clearing Markers ===\n")
 
     def attachCurves(self, wdg, profiles, model1, library):
 
